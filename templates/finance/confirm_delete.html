@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .fade-in {
+        animation: fadeIn 0.4s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: scale(0.97); }
+        to { opacity: 1; transform: scale(1); }
+    }
+
+    html[data-theme="dark"] .modal-card {
+        background: #1f1f1f;
+        color: #e6e6e6;
+    }
+</style>
+
+<div class="modal is-active fade-in">
+    <div class="modal-background"></div>
+
+    <div class="modal-card">
+
+        <header class="modal-card-head">
+            <p class="modal-card-title">Удаление</p>
+            <button class="delete" aria-label="close"
+                onclick="window.location.href=document.referrer;">
+            </button>
+        </header>
+
+        <section class="modal-card-body">
+            <h2 class="title is-5">
+                Вы уверены, что хотите удалить категорию:
+            </h2>
+
+            <p class="has-text-weight-semibold" style="font-size: 1.2rem;">
+                "{{ object }}"
+            </p>
+
+            <p class="mt-2">
+                Это действие <b>нельзя отменить</b>.
+            </p>
+        </section>
+
+        <footer class="modal-card-foot">
+            <form method="post">
+                {% csrf_token %}
+                <button class="button is-danger">Удалить</button>
+            </form>
+
+            <button class="button" onclick="window.location.href=document.referrer;">
+                Отмена
+            </button>
+        </footer>
+
+    </div>
+</div>
+
+{% endblock %}

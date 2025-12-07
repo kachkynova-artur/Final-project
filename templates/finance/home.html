@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+/* Анимация */
+.fade-in {
+    animation: fadeIn .65s ease-out;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* HERO контейнер */
+.hero-section {
+    margin-top: 55px;
+    text-align: center;
+}
+
+/* Иконка */
+.hero-icon {
+    font-size: 78px;
+    margin-bottom: 20px;
+    color: #b88cff;
+    text-shadow: 0 0 22px rgba(155,92,255,0.7);
+}
+
+/* Карточка */
+.hero-card {
+    border-radius: 24px;
+    padding: 3rem 2.7rem;
+    max-width: 750px;
+    margin: auto;
+    transition: 0.25s;
+}
+
+/* Light Theme */
+html[data-theme='light'] .hero-card {
+    background: #ffffff;
+    box-shadow: 0 18px 45px rgba(0,0,0,0.08);
+}
+
+/* Dark Neon Theme */
+html[data-theme='dark'] .hero-card {
+    background: radial-gradient(circle at top left, #2a1054 0%, #12071f 55%, #09010f 100%);
+    box-shadow: 0 22px 55px rgba(0,0,0,0.85);
+    border: 1px solid #3d245c;
+}
+html[data-theme='dark'] .hero-card:hover {
+    box-shadow: 0 28px 70px rgba(155,92,255,0.45);
+    border-color: #9b5cff;
+}
+
+/* Заголовки */
+.hero-title {
+    font-size: 2.6rem;
+    font-weight: 900;
+    color: #efe6ff;
+    margin-bottom: 10px;
+}
+
+.hero-subtitle {
+    font-size: 1.25rem;
+    margin-top: 5px;
+    opacity: 0.8;
+    color: #d8caff;
+    line-height: 1.55;
+}
+
+/* Кнопки */
+.hero-buttons {
+    margin-top: 32px;
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+}
+
+.button.is-primary {
+    background: linear-gradient(135deg, #9b5cff, #ff6bff);
+    border: none;
+    box-shadow: 0 10px 28px rgba(155,92,255,0.7);
+    font-weight: 600;
+}
+
+.button.is-light {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.3);
+    color: #eee !important;
+}
+.button.is-light:hover {
+    background: rgba(255,255,255,0.2);
+}
+</style>
+
+
+<div class="hero-section fade-in">
+
+    <div class="hero-icon">💰</div>
+
+    <div class="hero-card">
+
+        <h1 class="hero-title">Добро пожаловать в MoneyControl</h1>
+
+        <p class="hero-subtitle">
+            Личный финансовый помощник, который помогает контролировать расходы,  
+            анализировать бюджет и достигать своих целей.
+        </p>
+
+        <div class="hero-buttons">
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}" class="button is-primary is-large">
+                    📊 Перейти в Дашборд
+                </a>
+            {% else %}
+                <a href="{% url 'register' %}" class="button is-primary is-large">
+                    🚀 Начать бесплатно
+                </a>
+
+                <a href="{% url 'login' %}" class="button is-light is-large">
+                    🔐 Войти
+                </a>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

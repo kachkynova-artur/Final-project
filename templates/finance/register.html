@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+/* Анимация */
+.fade-in {
+    animation: fadeIn .55s ease-out;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Карточка регистрации в неоне */
+.auth-card {
+    max-width: 450px;
+    margin: auto;
+    padding: 2.7rem;
+    border-radius: 22px;
+
+    background: radial-gradient(circle at top left, #2a1054 0%, #12071f 55%, #09010f 100%);
+    border: 1px solid #3d245c;
+    box-shadow: 0 18px 45px rgba(0,0,0,0.85);
+
+    transition: 0.25s;
+}
+.auth-card:hover {
+    box-shadow: 0 24px 60px rgba(155,92,255,0.35);
+    border-color: #9b5cff;
+}
+
+/* Иконка сверху */
+.auth-icon {
+    font-size: 52px;
+    text-align: center;
+    margin-bottom: 8px;
+    color: #b88cff;
+    text-shadow: 0 0 15px rgba(155,92,255,0.7);
+}
+
+/* Заголовки */
+.auth-title {
+    font-size: 2rem;
+    font-weight: 800;
+    text-align: center;
+    color: #efe6ff;
+    margin-bottom: 5px;
+}
+
+.auth-subtitle {
+    text-align: center;
+    opacity: 0.75;
+    font-size: 0.95rem;
+    margin-bottom: 20px;
+}
+
+/* Поля ввода */
+html[data-theme="dark"] input {
+    background-color: #130a21 !important;
+    border: 1px solid #3d245c !important;
+    color: #eee !important;
+    border-radius: 12px !important;
+    padding: 10px;
+}
+html[data-theme="dark"] input:focus {
+    border-color: #9b5cff !important;
+    box-shadow: 0 0 12px rgba(155,92,255,0.5);
+}
+
+/* Кнопка */
+.button.is-primary {
+    background: linear-gradient(135deg, #9b5cff, #ff6bff);
+    border: none;
+    box-shadow: 0 10px 22px rgba(155,92,255,0.7);
+    font-weight: 600;
+}
+.button.is-primary:hover {
+    filter: brightness(1.07);
+}
+
+/* Нижняя ссылка */
+a {
+    color: #caaaff !important;
+}
+a:hover {
+    color: #fff !important;
+}
+</style>
+
+
+<div class="auth-card fade-in">
+
+    <div class="auth-icon">📝</div>
+
+    <h1 class="auth-title">Регистрация</h1>
+    <p class="auth-subtitle">Создайте свой аккаунт в MoneyControl</p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="field">
+            <label class="label has-text-light">Имя пользователя</label>
+            {{ form.username }}
+        </div>
+
+        <div class="field">
+            <label class="label has-text-light">Email</label>
+            {{ form.email }}
+        </div>
+
+        <div class="field">
+            <label class="label has-text-light">Пароль</label>
+            {{ form.password1 }}
+        </div>
+
+        <div class="field">
+            <label class="label has-text-light">Повторите пароль</label>
+            {{ form.password2 }}
+        </div>
+
+        <button class="button is-primary is-fullwidth mt-4">
+            Создать аккаунт
+        </button>
+    </form>
+
+    <p class="has-text-centered mt-4">
+        Уже есть аккаунт?  
+        <a href="{% url 'login' %}">Войти</a>
+    </p>
+
+</div>
+
+{% endblock %}

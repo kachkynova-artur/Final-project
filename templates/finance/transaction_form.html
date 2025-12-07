@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+/* Анимация плавного появления */
+.fade-in {
+    animation: fadeIn .55s ease-out;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Неоновая карточка формы */
+.form-card {
+    max-width: 580px;
+    margin: auto;
+    padding: 2.3rem;
+    border-radius: 22px;
+
+    background: radial-gradient(circle at top left, #2a1054 0%, #12071f 55%, #08020f 100%);
+    border: 1px solid #3d245c;
+
+    box-shadow: 0 18px 45px rgba(0,0,0,0.85);
+    transition: .25s;
+}
+.form-card:hover {
+    box-shadow: 0 24px 60px rgba(155,92,255,0.35);
+    border-color: #9b5cff;
+}
+
+/* Иконка сверху */
+.icon-top {
+    text-align: center;
+    font-size: 48px;
+    margin-bottom: 10px;
+    text-shadow: 0 0 18px rgba(155,92,255,0.6);
+}
+
+/* Заголовок формы */
+.form-title {
+    font-size: 1.9rem;
+    font-weight: 800;
+    text-align: center;
+    color: #efe6ff;
+    margin-bottom: 20px;
+}
+
+/* Поля ввода под неон */
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+    background-color: #130a21 !important;
+    border: 1px solid #3d245c !important;
+    color: #eee !important;
+    border-radius: 12px !important;
+    padding: 10px;
+}
+html[data-theme="dark"] input:focus,
+html[data-theme="dark"] select:focus,
+html[data-theme="dark"] textarea:focus {
+    border-color: #9b5cff !important;
+    box-shadow: 0 0 12px rgba(155,92,255,0.5);
+}
+
+/* Кнопки */
+.button.is-primary {
+    background: linear-gradient(135deg, #9b5cff, #ff6bff);
+    border: none;
+    box-shadow: 0 8px 20px rgba(155,92,255,0.7);
+}
+.button.is-light {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.15);
+}
+</style>
+
+
+<div class="form-card fade-in">
+
+    <div class="icon-top">
+        {% if form.instance.pk %}
+            ✏️
+        {% else %}
+            💸
+        {% endif %}
+    </div>
+
+    <h1 class="form-title">
+        {% if form.instance.pk %}
+            Редактировать транзакцию
+        {% else %}
+            Добавить транзакцию
+        {% endif %}
+    </h1>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <!-- Категория -->
+        <div class="field">
+            <label class="label has-text-light">Категория</label>
+            {{ form.category }}
+        </div>
+
+        <!-- Сумма -->
+        <div class="field">
+            <label class="label has-text-light">Сумма</label>
+            {{ form.amount }}
+        </div>
+
+        <!-- Дата -->
+        <div class="field">
+            <label class="label has-text-light">Дата</label>
+            {{ form.date }}
+        </div>
+
+        <!-- Комментарий -->
+        <div class="field">
+            <label class="label has-text-light">Комментарий</label>
+            {{ form.note }}
+        </div>
+
+        <button class="button is-primary is-fullwidth mt-4">
+            💾 Сохранить
+        </button>
+
+        <a href="{% url 'transaction_list' %}" class="button is-light is-fullwidth mt-3">
+            ⬅ Назад
+        </a>
+    </form>
+
+</div>
+
+{% endblock %}

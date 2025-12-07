@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .fade-in {
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .cat-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 22px;
+        margin-top: 20px;
+    }
+
+    .cat-card {
+        padding: 1.5rem;
+        border-radius: 18px;
+        background: radial-gradient(circle at top left, #2a1054 0, #12071f 60%, #08020f 100%);
+        border: 1px solid #3d245c;
+        box-shadow: 0 12px 30px rgba(0,0,0,0.85);
+        transition: 0.25s ease;
+    }
+
+    .cat-card:hover {
+        transform: translateY(-4px);
+        border-color: #9b5cff;
+        box-shadow: 0 18px 45px rgba(155, 92, 255, 0.5);
+    }
+
+    .cat-icon {
+        font-size: 38px;
+        margin-bottom: 12px;
+        opacity: 0.9;
+        text-shadow: 0 0 12px rgba(155,92,255,0.7);
+    }
+
+    .cat-name {
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: #efe6ff;
+    }
+
+    .cat-type {
+        opacity: 0.8;
+        margin-top: 4px;
+        font-size: 0.95rem;
+    }
+
+    .type-income {
+        color: #77ff9b;
+        text-shadow: 0 0 6px rgba(119,255,155,0.4);
+    }
+
+    .type-expense {
+        color: #ff6b8b;
+        text-shadow: 0 0 6px rgba(255,107,139,0.4);
+    }
+
+    .cat-actions {
+        margin-top: 18px;
+        display: flex;
+        gap: 12px;
+        opacity: 0.85;
+    }
+
+    .cat-actions a {
+        font-size: 1.2rem;
+        transition: 0.2s ease;
+    }
+
+    .cat-actions a:hover {
+        opacity: 1;
+        transform: scale(1.1);
+    }
+
+    .add-btn {
+        margin-bottom: 15px;
+    }
+</style>
+
+<h1 class="title fade-in" style="color:#e7dbff;">Категории</h1>
+
+<a class="button is-primary fade-in add-btn" href="{% url 'category_create' %}">
+    ➕ Добавить категорию
+</a>
+
+<!-- ГРИД КАТЕГОРИЙ -->
+<div class="cat-grid fade-in">
+
+    {% for c in object_list %}
+    <div class="cat-card">
+
+        <!-- ИКОНКА (неон) -->
+        <div class="cat-icon">
+            {% if c.type == 'income' %}
+                💰
+            {% else %}
+                💸
+            {% endif %}
+        </div>
+
+        <!-- НАЗВАНИЕ -->
+        <div class="cat-name">{{ c.name }}</div>
+
+        <!-- ТИП -->
+        <div class="cat-type 
+            {% if c.type == 'income' %}
+                type-income
+            {% else %}
+                type-expense
+            {% endif %}
+        ">
+            {% if c.type == 'income' %}
+                Доход
+            {% else %}
+                Расход
+            {% endif %}
+        </div>
+
+        <!-- ДЕЙСТВИЯ -->
+        <div class="cat-actions">
+            <a href="{% url 'category_update' c.pk %}">✏️</a>
+            <a href="{% url 'category_delete' c.pk %}" class="has-text-danger">🗑️</a>
+        </div>
+
+    </div>
+    {% empty %}
+
+    <p class="has-text-centered">Категорий пока нет</p>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

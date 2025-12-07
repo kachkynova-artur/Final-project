@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .card-finance {
+        padding: 1.8rem;
+        border-radius: 18px;
+        background: radial-gradient(circle at top left, #2a1054 0, #12071f 50%, #08020f 100%);
+        border: 1px solid #3d245c;
+        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.85);
+        transition: 0.2s ease;
+    }
+
+    .card-finance:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 25px 50px rgba(155, 92, 255, 0.4);
+        border-color: #9b5cff;
+    }
+
+    .big-number {
+        font-size: 2.4rem;
+        font-weight: 700;
+        color: #f2eaff;
+        margin-top: 6px;
+    }
+
+    .small-label {
+        opacity: 0.65;
+        font-size: 0.95rem;
+    }
+
+    .latest-box {
+        margin-top: 35px;
+    }
+
+    .tx-row {
+        padding: 14px 18px;
+        border-bottom: 1px solid #2a163f;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: 0.2s;
+    }
+
+    .tx-row:hover {
+        background: rgba(155, 92, 255, 0.12);
+    }
+
+    .tx-icon {
+        font-size: 24px;
+        margin-right: 12px;
+    }
+
+    .tx-left {
+        display: flex;
+        align-items: center;
+    }
+
+    .amount-pos {
+        color: #77ff9b;
+        font-weight: 600;
+    }
+
+    .amount-neg {
+        color: #ff6b8b;
+        font-weight: 600;
+    }
+
+    /* Плавающая кнопка */
+    .fab-add {
+        position: fixed;
+        right: 28px;
+        bottom: 28px;
+        width: 60px;
+        height: 60px;
+        font-size: 34px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        color: white;
+        background: linear-gradient(135deg, #9b5cff, #ff6bff);
+        box-shadow: 0 14px 30px rgba(155, 92, 255, 0.6);
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .fab-add:hover {
+        transform: translateY(-3px);
+        filter: brightness(1.15);
+    }
+</style>
+
+<h1 class="title" style="color:#e7dbff;">Dashboard</h1>
+
+<div class="columns">
+
+    <!-- Доход -->
+    <div class="column">
+        <div class="card-finance">
+            <div class="small-label">Доход за месяц</div>
+            <div class="big-number">+{{ income }} сом</div>
+        </div>
+    </div>
+
+    <!-- Расход -->
+    <div class="column">
+        <div class="card-finance">
+            <div class="small-label">Расход за месяц</div>
+            <div class="big-number">-{{ expense }} сом</div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Последние транзакции -->
+<div class="latest-box">
+    <h2 class="title is-4" style="color:#e7dbff;">Последние транзакции</h2>
+
+    <div class="box" style="padding:0;">
+        {% for t in recent %}
+        <div class="tx-row">
+
+            <div class="tx-left">
+                {% if t.category.type == "income" %}
+                    <div class="tx-icon">💰</div>
+                {% else %}
+                    <div class="tx-icon">💸</div>
+                {% endif %}
+                <div>
+                    <div>{{ t.category.name }}</div>
+                    <div class="small-label">{{ t.date }}</div>
+                </div>
+            </div>
+
+            <div>
+                {% if t.category.type == 'income' %}
+                    <span class="amount-pos">+{{ t.amount }}</span>
+                {% else %}
+                    <span class="amount-neg">-{{ t.amount }}</span>
+                {% endif %}
+            </div>
+
+        </div>
+        {% empty %}
+        <div class="tx-row" style="opacity:0.7;">Нет транзакций</div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Плавающая кнопка добавления транзакции -->
+<a href="{% url 'transaction_create' %}" class="fab-add">+</a>
+
+{% endblock %}

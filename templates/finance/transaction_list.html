@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+/* Анимация */
+.fade-in {
+    animation: fadeIn 0.5s ease-out;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Неоновые карточки */
+.neo-card {
+    background: radial-gradient(circle at top left, #2a1054 0%, #12071f 55%, #08020f 100%);
+    border: 1px solid #3d245c;
+    border-radius: 18px;
+    padding: 1.4rem;
+    box-shadow: 0 14px 40px rgba(0,0,0,0.85);
+    transition: 0.25s;
+}
+.neo-card:hover {
+    transform: translateY(-4px);
+    border-color: #9b5cff;
+    box-shadow: 0 20px 55px rgba(155, 92, 255, 0.45);
+}
+
+/* Таблица */
+.neo-table {
+    background: rgba(18, 7, 31, 0.7);
+    border: 1px solid #3d245c;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+}
+.neo-table tbody tr {
+    transition: 0.2s;
+}
+.neo-table tbody tr:hover {
+    background: rgba(155, 92, 255, 0.18);
+}
+
+/* Суммы */
+.amount-expense {
+    color: #ff6b8b;
+    font-weight: 700;
+}
+.amount-income {
+    color: #77ff9b;
+    font-weight: 700;
+}
+
+/* Фильтр-бокс */
+.filter-box {
+    border-radius: 14px;
+    background: rgba(18, 7, 31, 0.8);
+    padding: 18px;
+    border: 1px solid #3d245c;
+    box-shadow: 0 8px 25px rgba(155, 92, 255, 0.2);
+}
+
+/* Графики бокс */
+.chart-box {
+    border-radius: 18px;
+    background: rgba(18, 7, 31, 0.8);
+    padding: 20px;
+    border: 1px solid #3d245c;
+    box-shadow: 0 10px 35px rgba(155, 92, 255, 0.15);
+}
+</style>
+
+<h1 class="title fade-in" style="color:#e7dbff;">Транзакции</h1>
+
+<!-- 🔍 ФИЛЬТР -->
+<form method="get" class="filter-box fade-in mb-5">
+    <div class="columns">
+        <div class="column">
+            <label class="label">Месяц</label>
+            <div class="select is-fullwidth">
+                <select name="month">
+                    <option value="">Все</option>
+                    {% for m in months %}
+                        <option value="{{ m }}">{{ m }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="column">
+            <label class="label">Год</label>
+            <div class="select is-fullwidth">
+                <select name="year">
+                    <option value="">Все</option>
+                    {% for y in years %}
+                        <option value="{{ y }}">{{ y }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="column is-flex is-align-items-end">
+            <button class="button is-primary is-fullwidth">Фильтр</button>
+        </div>
+    </div>
+</form>
+
+<!-- 🔘 КНОПКИ -->
+<div class="buttons fade-in">
+    <a class="button is-primary" href="{% url 'transaction_create' %}">
+        ➕ Добавить транзакцию
+    </a>
+
+    <a class="button is-link" href="{% url 'transactions_export_csv' %}">
+        📁 Экспорт CSV
+    </a>
+
+    <a class="button is-warning" href="{% url 'transactions_export_pdf' %}">
+        📄 Экспорт PDF
+    </a>
+</div>
+
+<!-- 💳 КАРТОЧКИ -->
+<div class="columns fade-in">
+    <div class="column">
+        <div class="neo-card">
+            <h3 class="title is-5">Доход</h3>
+            <p class="amount-income">+{{ income }} сом</p>
+        </div>
+    </div>
+
+    <div class="column">
+        <div class="neo-card">
+            <h3 class="title is-5">Расход</h3>
+            <p class="amount-expense">-{{ expense }} сом</p>
+        </div>
+    </div>
+</div>
+
+<!-- 📊 ГРАФИКИ -->
+<h2 class="title is-4 fade-in" style="color:#e7dbff;">Графики</h2>
+
+<div class="columns fade-in">
+    <div class="column">
+        <div class="chart-box">
+            <h3 class="subtitle">Круговая диаграмма расходов</h3>
+            <canvas id="pieChart"></canvas>
+        </div>
+    </div>
+
+    <div class="column">
+        <div class="chart-box">
+            <h3 class="subtitle">Расходы по дням</h3>
+            <canvas id="lineChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- 📋 ТАБЛИЦА -->
+<h2 class="title is-4 fade-in" style="color:#e7dbff;">Список транзакций</h2>
+
+<div class="neo-table fade-in">
+<table class="table is-fullwidth">
+    <thead>
+        <tr>
+            <th>Дата</th>
+            <th>Категория</th>
+            <th>Сумма</th>
+            <th>Комментарий</th>
+            <th class="has-text-centered">Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for t in object_list %}
+        <tr>
+            <td>{{ t.date }}</td>
+            <td>{{ t.category }}</td>
+            <td>
+                {% if t.category.type == 'expense' %}
+                    <span class="amount-expense">-{{ t.amount }}</span>
+                {% else %}
+                    <span class="amount-income">+{{ t.amount }}</span>
+                {% endif %}
+            </td>
+            <td>{{ t.note|default:"—" }}</td>
+            <td class="has-text-centered">
+                <a href="{% url 'transaction_update' t.pk %}">✏️</a>
+                <a href="{% url 'transaction_delete' t.pk %}" class="has-text-danger">🗑️</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5" class="has-text-centered">Нет транзакций</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+
+<!-- 📌 Chart Data -->
+<script>
+const chartData = {{ chart_data|safe }};
+</script>
+
+<!-- 🟣 PIE CHART -->
+<script>
+new Chart(document.getElementById('pieChart'), {
+    type: 'pie',
+    data: {
+        labels: chartData.labels,
+        datasets: [{
+            data: chartData.values,
+            backgroundColor: ['#ff6b8b','#9b5cff','#36a2eb','#ffcd56','#4bc0c0','#9966ff','#ff9f40','#d45079'],
+            borderWidth: 0
+        }]
+    }
+});
+</script>
+
+<!-- 🔵 LINE CHART -->
+<script>
+new Chart(document.getElementById('lineChart'), {
+    type: 'line',
+    data: {
+        labels: chartData.dates,
+        datasets: [{
+            label: 'Расходы',
+            data: chartData.daily_expenses,
+            borderColor: '#ff6b8b',
+            borderWidth: 3,
+            tension: 0.25
+        }]
+    }
+});
+</script>
+
+{% endblock %}

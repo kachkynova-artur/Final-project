@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <title>MoneyControl</title>
+
+    <!-- Bulma CSS -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* ====== ГЛОБАЛЬНАЯ ТЕМА ====== */
+        :root {
+            --primary: #9b5cff;       /* фиолетовый неон */
+            --primary-soft: #6c3ad7;
+            --bg-dark: #05010c;
+            --bg-card-dark: #12071f;
+            --border-subtle: #2a163f;
+            --text-main: #f5f3ff;
+        }
+
+        html[data-theme="dark"] body {
+            background: radial-gradient(circle at top, #2a1054 0, #05010c 55%, #020008 100%);
+            color: var(--text-main);
+        }
+
+        html[data-theme="dark"] .navbar {
+            background: linear-gradient(90deg, #12071f, #2a1054);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+        }
+
+        html[data-theme="dark"] .navbar-item,
+        html[data-theme="dark"] .navbar a {
+            color: #eae4ff !important;
+        }
+
+        html[data-theme="dark"] .navbar-item.is-active {
+            border-bottom: 2px solid var(--primary);
+        }
+
+        /* Центрированный основной контейнер */
+        .page-shell {
+            max-width: 1100px;
+            margin: 30px auto;
+        }
+
+        /* Карточки / боксы */
+        html[data-theme="dark"] .box,
+        html[data-theme="dark"] .card,
+        html[data-theme="dark"] .modal-card,
+        html[data-theme="dark"] .form-card,
+        html[data-theme="dark"] .auth-card {
+            background: radial-gradient(circle at top left, #2a1054 0, #12071f 40%, #08020f 100%) !important;
+            border-radius: 18px;
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.85);
+            color: var(--text-main);
+        }
+
+        html[data-theme="dark"] .table {
+            background: transparent !important;
+            color: var(--text-main);
+        }
+
+        html[data-theme="dark"] .table tr {
+            background: rgba(8, 2, 15, 0.9) !important;
+            border-bottom: 1px solid #241234;
+        }
+
+        html[data-theme="dark"] .table thead tr {
+            background: rgba(22, 10, 40, 0.9) !important;
+        }
+
+        html[data-theme="dark"] input,
+        html[data-theme="dark"] select,
+        html[data-theme="dark"] textarea {
+            background-color: #130a21 !important;
+            color: var(--text-main) !important;
+            border: 1px solid #3d245c !important;
+            border-radius: 12px !important;
+        }
+
+        /* Кнопки */
+        .button.is-primary {
+            background: linear-gradient(135deg, var(--primary), #ff6bff);
+            border: none;
+            box-shadow: 0 8px 20px rgba(155, 92, 255, 0.6);
+        }
+
+        .button.is-primary:hover {
+            filter: brightness(1.05);
+            transform: translateY(-1px);
+        }
+
+        .button.is-light {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #fdfcff;
+        }
+
+        .button.is-light:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .button.is-link {
+            background: linear-gradient(135deg, #5c9bff, #9b5cff);
+            border: none;
+        }
+
+        /* Плавающая кнопка “+” (если захочешь использовать) */
+        .fab-add {
+            position: fixed;
+            right: 28px;
+            bottom: 28px;
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            background: linear-gradient(135deg, var(--primary), #ff6bff);
+            color: #fff;
+            border: none;
+            box-shadow: 0 14px 30px rgba(155, 92, 255, 0.7);
+            cursor: pointer;
+            z-index: 50;
+        }
+
+        .fab-add:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+        }
+
+        /* Маленькая анимация появления контента */
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ДЛЯ светлой темы (если вдруг переключишь) */
+        html[data-theme="light"] body {
+            background: #f5f2ff;
+            color: #111;
+        }
+        html[data-theme="light"] .navbar {
+            background: #fff;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+        }
+        html[data-theme="light"] .box,
+        html[data-theme="light"] .card {
+            background: #ffffff !important;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+            border-radius: 16px;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="navbar-brand">
+        <a class="navbar-item" href="/">
+            <span style="font-weight: 800; letter-spacing: 0.04em;">💰 MoneyControl</span>
+        </a>
+    </div>
+
+    <div class="navbar-menu">
+        <div class="navbar-start">
+            {% if user.is_authenticated %}
+                <a class="navbar-item" href="{% url 'dashboard' %}">Дашборд</a>
+                <a class="navbar-item" href="{% url 'transaction_list' %}">Транзакции</a>
+                <a class="navbar-item" href="{% url 'category_list' %}">Категории</a>
+            {% endif %}
+        </div>
+
+        <div class="navbar-end">
+            <!-- Переключатель темы -->
+            <div class="navbar-item">
+                <button id="themeToggle" class="button is-small is-light">
+                    🌙 Тёмная
+                </button>
+            </div>
+
+            {% if user.is_authenticated %}
+                <div class="navbar-item">
+                    <span style="opacity: 0.8;">{{ user.username }}</span>
+                </div>
+                <div class="navbar-item">
+                    <a class="button is-light" href="{% url 'logout' %}">Выйти</a>
+                </div>
+            {% else %}
+                <div class="navbar-item">
+                    <a class="button is-light" href="{% url 'login' %}">Войти</a>
+                </div>
+                <div class="navbar-item">
+                    <a class="button is-primary" href="{% url 'register' %}">Регистрация</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<section class="section">
+    <div class="container page-shell fade-in">
+        {% block content %}{% endblock %}
+    </div>
+</section>
+
+<script>
+    const htmlEl = document.documentElement;
+    const btn = document.getElementById("themeToggle");
+
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme) {
+        htmlEl.setAttribute("data-theme", savedTheme);
+        btn.textContent = savedTheme === "dark" ? "☀ Светлая" : "🌙 Тёмная";
+    } else {
+        htmlEl.setAttribute("data-theme", "dark");
+        btn.textContent = "☀ Светлая";
+    }
+
+    btn.addEventListener("click", () => {
+        const current = htmlEl.getAttribute("data-theme") || "dark";
+        const next = current === "dark" ? "light" : "dark";
+        htmlEl.setAttribute("data-theme", next);
+        localStorage.setItem("theme", next);
+        btn.textContent = next === "dark" ? "☀ Светлая" : "🌙 Тёмная";
+    });
+</script>
+
+</body>
+</html>
